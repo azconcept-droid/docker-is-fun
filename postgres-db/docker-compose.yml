@@ -9,9 +9,9 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     environment:
-      POSTGRES_USER: winnov8
+      POSTGRES_USER: abcd
       POSTGRES_PASSWORD: X9khTgSzvqZrMi6WPUtIyAbywUyvjgkd
-      POSTGRES_DB: winnov8_db
+      POSTGRES_DB: abcd_db
     ports:
       - 5432:5432
     networks:
