@@ -1,0 +1,111 @@
+#==============================================================================
+# Local full-stack environment — backend (build from source) + DBs.
+# Use this to validate the Docker build locally before pushing to CI/CD:
+#
+#   docker compose -f compose.local.yml up -d
+#
+# If you only need the DBs for host-based hot-reload dev:
+#
+#   docker compose -f compose.local.yml up -d mysql mongodb
+#   npm run start:dev
+#==============================================================================
+
+name: abcd-backend-local
+
+services:
+  backend:
+    container_name: abcd-backend-local
+    build: .
+    env_file:
+      - .env
+    environment:
+      # Override DB hostnames for Docker networking (service names)
+      NODE_ENV: development
+      DB_HOST: mysql
+      MONGODB_URI: mongodb://mongodb:27017/abcd_fund
+      REDIS_URL: redis://redis:6379
+    ports:
+      - '0.0.0.0:${PORT:-3042}:${PORT:-3042}'
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O- http://127.0.0.1:${PORT:-3042}/v1/live || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  email-worker:
+    profiles: ['email-queue']
+    container_name: abcd-email-worker-local
+    build: .
+    command: ['node', 'dist/email-worker.js']
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://redis:6379
+      OTEL_SERVICE_NAME: abcd-email-worker
+    restart: unless-stopped
+    stop_grace_period: 45s
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.0
+    container_name: abcd-mysql-local
+    restart: always
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-abcd_db}
+      MYSQL_USER: ${DB_USER:-abcd_user}
+      MYSQL_PASSWORD: ${DB_PASS:-abcd_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
+    ports:
+      - '127.0.0.1:${DB_PORT:-3306}:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongodb:
+    image: mongo:4
+    container_name: abcd-mongodb-local
+    restart: always
+    ports:
+      - '127.0.0.1:27017:27017'
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongo', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: abcd-redis-local
+    restart: always
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:
+  mongo_data:
+  redis_data:

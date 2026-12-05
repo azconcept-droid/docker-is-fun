@@ -2,16 +2,19 @@ services:
   mysql:
     image: mysql:8.0
     container_name: mysql
-    restart: always
+    # restart: always
     ports:
       - 3306:3306
     volumes:
       - mysql-data:/var/lib/mysql
+      - ./init-demo-db.sql:/docker-entrypoint-initdb.d/init-demo-db.sql
+      - ./init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql
+      - ./init-dev-db.sql:/docker-entrypoint-initdb.d/init-dev-db.sql
     environment:
-      MYSQL_ROOT_PASSWORD: moriafund_root_pwd
-      MYSQL_USER: moriafund_dev
-      MYSQL_PASSWORD: moriafund_dev_pwd
-      MYSQL_DATABASE: moriafund_dev_db
+      MYSQL_ROOT_PASSWORD: abcdfund_root_pwd
+      MYSQL_USER: abcdfund_prod
+      MYSQL_PASSWORD: abcdfund_prod_pwd
+      MYSQL_DATABASE: abcdfund_prod_db
     networks:
       - mysql_network
 
@@ -22,7 +25,7 @@ services:
       - PMA_PORT=3306
     ports:
       - 8080:80
-    restart: always
+    # restart: always
     networks:
       - mysql_network
 
