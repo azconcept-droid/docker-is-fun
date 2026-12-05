@@ -1,0 +1,17 @@
+services:
+  opencode:
+    image: ghcr.io/anomalyco/opencode:2.4.2
+    stdin_open: true
+    tty: true
+    working_dir: ${PWD}
+
+    volumes:
+      - ${PWD}:${PWD}
+      - opencode-data:/root/.local/share/opencode
+      - opencode-config:/root/.config/opencode
+    entrypoint: ["opencode"]
+    command: []
+
+volumes:
+  opencode-data:
+  opencode-config:
