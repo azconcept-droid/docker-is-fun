@@ -1,12 +1,12 @@
 services:
   mongo:
     image: mongo:4
-    restart: always
+    # restart: always
     container_name: mongodb
     ports:
       - "27017:27017"
     environment:
-      MONGO_INITDB_ROOT_USERNAME: yalect
+      MONGO_INITDB_ROOT_USERNAME: abcd
       MONGO_INITDB_ROOT_PASSWORD: "mongo1234"
       MONGO_INITDB_DATABASE: myapp
     volumes:
@@ -29,11 +29,11 @@ services:
 
   mongo-express:
     image: mongo-express
-    restart: always
+    # restart: always
     ports:
       - "8081:8081"
     environment:
-      ME_CONFIG_MONGODB_ADMINUSERNAME: yalect
+      ME_CONFIG_MONGODB_ADMINUSERNAME: abcd
       ME_CONFIG_MONGODB_ADMINPASSWORD: "mongo1234"
       ME_CONFIG_MONGODB_SERVER: mongo
       ME_CONFIG_MONGODB_PORT: 27017
