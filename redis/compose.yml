@@ -1,0 +1,27 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: abcd-redis-local
+    # restart: unless-stopped
+    ports:
+      - '127.0.0.1:6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis-insight:
+    image: redis/redisinsight:latest
+    container_name: abcd-redis-insight
+    # restart: unless-stopped
+    ports:
+      - '127.0.0.1:5540:5540'
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  redis_data:
