@@ -1,0 +1,33 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: laravel-mysql
+    restart: always
+    ports:
+      - 127.0.0.1:3307:3306
+    volumes:
+      - laravel-data:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: laravel_root_pwd
+      MYSQL_USER: shopping_app_user
+      MYSQL_PASSWORD: laravel_root_pwd
+      MYSQL_DATABASE: shopping_app
+    networks:
+      - laravel_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    environment:
+      - PMA_HOST=laravel-mysql
+      - PMA_PORT=3306
+    ports:
+      - 8070:80
+    restart: always
+    networks:
+      - laravel_network
+
+volumes:
+  laravel-data:
+
+networks:
+  laravel_network:
